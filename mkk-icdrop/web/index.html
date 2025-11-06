@@ -1,0 +1,116 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pranesimas</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            background: transparent;
+            overflow: hidden;
+        }
+        .announcement {
+            position: fixed;
+            top: 32px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 50;
+            width: 100%;
+            max-width: 672px;
+            padding: 0 16px;
+            display: none;
+        }
+        .announcement.show { display: block; animation: slideDown 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        .announcement-card {
+            position: relative;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(16px);
+            border: 0;
+            outline: none;
+            border-radius: 8px;
+            box-shadow: none;
+            overflow: hidden;
+        }
+        .announcement-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            padding: 24px;
+            text-align: center;
+            position: relative;
+            z-index: 2;
+        }
+        .icon-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            border-radius: 4px;
+            background: transparent;
+        }
+        .bell-icon { width: 20px; height: 20px; color: white; }
+        .title { font-size: 16px; font-weight: 600; color: white; margin-bottom: 8px; line-height: 1.4; }
+        .message { font-size: 14px; color: rgba(255, 255, 255, 0.8); line-height: 1.5; }
+        @keyframes slideDown { from { opacity: 0; transform: translateX(-50%) translateY(-100px);} to { opacity: 1; transform: translateX(-50%) translateY(0);} }
+    </style>
+    <script>
+        let hideTimer = null;
+        function showAnnouncement(title, message, duration = 6000) {
+            const wrapper = document.querySelector('.announcement');
+            const titleEl = document.querySelector('.title');
+            const messageEl = document.querySelector('.message');
+
+            if (title) titleEl.textContent = title;
+            if (message) messageEl.textContent = message;
+
+            wrapper.classList.remove('show');
+            // force reflow
+            void wrapper.offsetWidth;
+            wrapper.classList.add('show');
+
+            clearTimeout(hideTimer);
+            hideTimer = setTimeout(() => {
+                wrapper.classList.remove('show');
+                wrapper.style.display = 'none';
+            }, duration);
+            wrapper.style.display = 'block';
+        }
+
+        window.addEventListener('message', function (event) {
+            const data = event.data || {};
+            if (data.action === 'showAnnouncement') {
+                showAnnouncement(data.title, data.message, data.duration || 6000);
+            }
+        });
+    </script>
+    <style>
+        
+    </style>
+</head>
+<body>
+    <div class="announcement">
+        <div class="announcement-card">
+            <div class="announcement-content">
+                <div class="icon-wrapper" aria-hidden="true">
+                    <svg class="bell-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M8 21h8" />
+                        <path d="M12 17c3 0 5-2.24 5-5V3H7v9c0 2.76 2 5 5 5Z" />
+                        <path d="M7 10H4a3 3 0 0 1 0-6h3" />
+                        <path d="M17 10h3a3 3 0 0 0 0-6h-3" />
+                    </svg>
+                </div>
+                <div>
+                    <h3 class="title">Siunta paimta!</h3>
+                    <p class="message">Tu pirmasis ją pasiėmei.</p>
+                </div>
+            </div>
+            
+        </div>
+    </div>
+</body>
+</html>
